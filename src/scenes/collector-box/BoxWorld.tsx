@@ -30,6 +30,7 @@ export function BoxWorld({
   onSwitchScene,
   onShowFrontButton,
   returnToFrontTrigger,
+  operatorLook,
 }: BoxWorldProps) {
   const { gl } = useThree()
   const cameraRef = useRef<THREE.PerspectiveCamera>(null)
@@ -371,6 +372,7 @@ export function BoxWorld({
             ref={figureHandleRef}
             onPointerDown={(e: any, part: any) => handlePointerDown(e, part || 'body')}
             theme={theme}
+            operatorLook={operatorLook}
           />
         </group>
 

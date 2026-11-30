@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react'
 import type { SectionId } from '../content/sections'
-
+import type { OperatorLookId } from './ops-deck/operatorLooks'
 import type { PaletteId } from '../themes/palettes'
 
 export type SceneId = 'collector-box' | 'ops-deck' | 'craft-lab' | 'skyline-terminal'
@@ -72,6 +72,8 @@ export type SceneProps = {
   labelsAway: boolean
   /** Switch to a different scene */
   onSwitchScene?: (id: SceneId) => void
+  /** KayKit GLB or beautified procedural vinyl */
+  operatorLook: OperatorLookId
 }
 
 export type SceneModule = {

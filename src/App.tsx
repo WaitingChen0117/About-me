@@ -1,9 +1,27 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { AvatarChat } from './components/AvatarChat'
+import { ExperienceSwitcher } from './components/ExperienceSwitcher'
+import { OperatorSwitcher } from './components/OperatorSwitcher'
 import { PaletteSwitcher } from './components/PaletteSwitcher'
 import { SectionPanel } from './components/SectionPanel'
 import type { SectionId } from './content/sections'
-import { defaultSceneId, getScene, switchableScenes } from './scenes/registry'
+import {
+  DEFAULT_OPERATOR_LOOK,
+  readStoredOperatorLook,
+  storeOperatorLook,
+  type OperatorLookId,
+} from './scenes/ops-deck/operatorLooks'
+import {
+  DEFAULT_EXPERIENCE,
+  experienceFromScene,
+  initialSceneId,
+  readStoredExperience,
+  readStoredStudioScene,
+  storeExperience,
+  storeStudioScene,
+  type ExperienceId,
+} from './scenes/experience'
+import { getScene, studioScenes } from './scenes/registry'
 import type { CameraCommand, SceneId, ThemeMode } from './scenes/types'
 import {
   DEFAULT_PALETTE_ID,
@@ -31,9 +49,15 @@ function usePrefersReducedMotion(): boolean {
 }
 
 export default function App() {
-  const [sceneId, setSceneId] = useState<SceneId>(defaultSceneId)
+  const [sceneId, setSceneId] = useState<SceneId>(() => initialSceneId())
+  const [experience, setExperience] = useState<ExperienceId>(
+    () => readStoredExperience() ?? DEFAULT_EXPERIENCE,
+  )
   const [theme, setTheme] = useState<ThemeMode>(
     () => readStoredPaletteId() ?? DEFAULT_PALETTE_ID,
+  )
+  const [operatorLook, setOperatorLook] = useState<OperatorLookId>(
+    () => readStoredOperatorLook() ?? DEFAULT_OPERATOR_LOOK,
   )
   const [activeSection, setActiveSection] = useState<SectionId | null>(null)
   const [avatarOpen, setAvatarOpen] = useState(false)
@@ -58,6 +82,14 @@ export default function App() {
     document.documentElement.setAttribute('data-scene', sceneId)
     storePaletteId(theme)
   }, [theme, sceneId])
+
+  useEffect(() => {
+    storeOperatorLook(operatorLook)
+  }, [operatorLook])
+
+  useEffect(() => {
+    storeExperience(experience)
+  }, [experience])
 
   const scene = getScene(sceneId)
   const Scene = scene.Component
@@ -196,6 +228,9 @@ export default function App() {
 
   const switchScene = useCallback(
     (id: SceneId) => {
+      const nextExperience = experienceFromScene(id)
+      setExperience(nextExperience)
+      if (id !== 'collector-box') storeStudioScene(id)
       if (id === sceneId) return
       setSceneId(id)
       setOperatorTarget(null)
@@ -212,6 +247,17 @@ export default function App() {
     [sceneId],
   )
 
+  const switchExperience = useCallback(
+    (id: ExperienceId) => {
+      if (id === 'collector') {
+        switchScene('collector-box')
+        return
+      }
+      switchScene(readStoredStudioScene() ?? 'ops-deck')
+    },
+    [switchScene],
+  )
+
   return (
     <div className="app-shell" data-scene={sceneId} data-theme={theme} data-family={palette.family}>
       <header className="top-bar">
@@ -220,21 +266,25 @@ export default function App() {
           <div className="brand-tag">Senior Frontend · Product UI · Agent systems</div>
         </div>
         <div className="top-actions">
-          <div className="scene-switch" role="group" aria-label="场景切换">
-            {switchableScenes.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                className="chip-btn scene-chip"
-                aria-pressed={sceneId === s.id}
-                title={s.description}
-                onClick={() => switchScene(s.id)}
-              >
-                {sceneChipLabel(s.id)}
-              </button>
-            ))}
-          </div>
+          <ExperienceSwitcher value={experience} onChange={switchExperience} />
+          {experience === 'studio' ? (
+            <div className="scene-switch" role="group" aria-label="场景切换">
+              {studioScenes.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className="chip-btn scene-chip"
+                  aria-pressed={sceneId === s.id}
+                  title={s.description}
+                  onClick={() => switchScene(s.id)}
+                >
+                  {sceneChipLabel(s.id)}
+                </button>
+              ))}
+            </div>
+          ) : null}
           <PaletteSwitcher value={theme} onChange={setTheme} />
+          <OperatorSwitcher value={operatorLook} onChange={setOperatorLook} />
           <button
             type="button"
             className="chip-btn"
@@ -269,6 +319,7 @@ export default function App() {
             flyLock={flyLock}
             labelsAway={Boolean(activeSection)}
             onSwitchScene={switchScene}
+            operatorLook={operatorLook}
           />
         </Suspense>
         {hintVisible ? <div className="hint-toast">{hintLabel}</div> : null}

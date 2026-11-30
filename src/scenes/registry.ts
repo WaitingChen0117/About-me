@@ -78,3 +78,6 @@ export const reservedSceneIds: SceneId[] = [
 ]
 
 export const switchableScenes: SceneModule[] = scenes
+
+/** Classic studio rooms (A / B / C) — shown when the studio entry is active. */
+export const studioScenes: SceneModule[] = scenes.filter((s) => s.id !== 'collector-box')

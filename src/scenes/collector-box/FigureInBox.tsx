@@ -2,19 +2,40 @@ import { forwardRef, useRef, useImperativeHandle } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { ThemeMode } from '../types'
 import {
+  KAYKIT_STAND_Y_LIFT,
   Operator3D,
   type CollectorHandles,
   type CollectorPose,
 } from '../ops-deck/Operator3D'
+import { OPERATOR_MODEL_SCALE } from '../ops-deck/OperatorAvatar'
+import { PROCEDURAL_STAND_Y_LIFT } from '../ops-deck/OperatorProcedural'
+import type { OperatorLookId } from '../ops-deck/operatorLooks'
 import * as THREE from 'three'
 import { CoffeeCup, Laptop } from './CollectorProps'
-import { FIGURE } from './boxLayout'
+import { FIGURE, NICHE_FLOOR_Y } from './boxLayout'
+
+/** Shelf contact used by the original product-shot (STAND_Y_LIFT 0.14 at scale 1.15). */
+const BOX_SOLE_Y = NICHE_FLOOR_Y + 0.13 * FIGURE.scale
+const REF_HEIGHT = 1.24
+const KAYKIT_HEIGHT = 2.19 * OPERATOR_MODEL_SCALE
+
+function figurePlacement(look: OperatorLookId) {
+  const lift = look === 'procedural' ? PROCEDURAL_STAND_Y_LIFT : KAYKIT_STAND_Y_LIFT
+  const height = look === 'procedural' ? REF_HEIGHT : KAYKIT_HEIGHT
+  const scale = FIGURE.scale * (REF_HEIGHT / height)
+  return {
+    scale,
+    y: BOX_SOLE_Y - lift * scale,
+    z: FIGURE.z,
+  }
+}
 
 export type DragPart = 'body' | 'head' | 'foot-left' | 'foot-right' | 'cup' | 'laptop' | null
 
 type FigureInBoxProps = {
   onPointerDown: (e: any, part: DragPart) => void
   theme: ThemeMode
+  operatorLook: OperatorLookId
 }
 
 export type FigureInBoxHandle = {
@@ -37,7 +58,7 @@ const _world = new THREE.Vector3()
 const _local = new THREE.Vector3()
 
 export const FigureInBox = forwardRef<FigureInBoxHandle, FigureInBoxProps>(
-  ({ onPointerDown }, ref) => {
+  ({ onPointerDown, operatorLook }, ref) => {
     const introRef = useRef(1)
     const cupRef = useRef<THREE.Group>(null)
     const laptopRef = useRef<THREE.Group>(null)
@@ -206,8 +227,10 @@ export const FigureInBox = forwardRef<FigureInBoxHandle, FigureInBoxProps>(
       onPointerDown(e, part)
     }
 
+    const place = figurePlacement(operatorLook)
+
     return (
-      <group position={[0, FIGURE.y, FIGURE.z]} scale={FIGURE.scale} userData={{ restY: FIGURE.y }}>
+      <group position={[0, place.y, place.z]} scale={place.scale} userData={{ restY: place.y }}>
         <group ref={bodyLeanGroupRef}>
           <mesh
             position={[0, 0.64, 0]}
@@ -259,6 +282,7 @@ export const FigureInBox = forwardRef<FigureInBoxHandle, FigureInBoxProps>(
             palette={{ accent: '#5a7fa5', accentAlt: '#3d5571' } as any}
             introRef={introRef}
             home={[0, 0, 0]}
+            look={operatorLook}
             collectorMode={true}
             collectorPoseRef={poseRef}
             collectorHandlesRef={handlesRef}

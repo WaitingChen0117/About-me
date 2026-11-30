@@ -368,3 +368,42 @@ button {
     height: 100dvh;
   }
 }
+
+
+.app-shell[data-scene='collector-box'] .experience-switcher,
+.app-shell[data-scene='collector-box'] .operator-switcher {
+  padding: 0.12rem 0.28rem 0.12rem 0.42rem;
+  border-color: rgba(244, 244, 246, 0.1);
+  background: rgba(13, 17, 23, 0.35);
+  backdrop-filter: none;
+}
+
+.app-shell[data-scene='collector-box'] .experience-switcher-kicker,
+.app-shell[data-scene='collector-box'] .operator-switcher-kicker {
+  color: rgba(244, 244, 246, 0.42);
+  font-size: 0.58rem;
+}
+
+.app-shell[data-scene='collector-box'] .experience-chip,
+.app-shell[data-scene='collector-box'] .operator-look-chip {
+  color: rgba(244, 244, 246, 0.58);
+  font-size: 0.62rem;
+  padding: 0.2rem 0.45rem;
+  background: transparent;
+}
+
+.app-shell[data-scene='collector-box'] .experience-chip:hover,
+.app-shell[data-scene='collector-box'] .operator-look-chip:hover {
+  color: rgba(244, 244, 246, 0.88);
+}
+
+.app-shell[data-scene='collector-box'] .experience-chip[aria-pressed='true'],
+.app-shell[data-scene='collector-box'] .operator-look-chip[aria-pressed='true'] {
+  color: rgba(244, 244, 246, 0.88);
+  background: rgba(90, 127, 165, 0.18);
+  border: 0;
+}
+
+.app-shell[data-scene='collector-box'] .operator-switcher-cycle {
+  display: none;
+}
